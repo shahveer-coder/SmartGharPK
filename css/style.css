@@ -940,6 +940,9 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
   body:not(.admin-body){padding-bottom:calc(58px + env(safe-area-inset-bottom))}
 }
 /* ---------- Mobile polish and narrow-screen safeguards ---------- */
+.checkout-layout{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%}
+.checkout-form,.checkout-layout>.summary-card{width:100%;max-width:100%;min-width:0}
+.checkout-form>*{min-width:0;max-width:100%}
 .search-overlay{padding:calc(12px + env(safe-area-inset-top)) 14px 14px;overflow-y:auto}
 .search-overlay__box{max-height:calc(100dvh - 26px - env(safe-area-inset-top));overflow-y:auto;border-radius:18px;padding:12px}
 .search-close{display:grid;place-items:center;margin:0 0 10px auto;width:44px;height:44px;border-radius:12px;color:var(--forest);background:var(--cream);font-size:1.1rem}
