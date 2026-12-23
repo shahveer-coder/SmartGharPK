@@ -23,10 +23,17 @@
   }
 
   function load() {
-    items = read(CART_KEY, []).filter(function (i) {
-      return i && i.id && Number(i.price) >= 0 && Number(i.qty) > 0;
-    });
-    wish = read(WISH_KEY, []);
+    var savedItems = read(CART_KEY, []);
+    items = (Array.isArray(savedItems) ? savedItems : []).filter(function (i) {
+      return i && i.id && Number.isFinite(Number(i.price)) && Number(i.price) >= 0 &&
+        Number.isFinite(Number(i.qty)) && Number(i.qty) > 0;
+    }).map(function (i) {
+      i.qty = Math.floor(Number(i.qty));
+      if (i.stock != null) i.stock = Number(i.stock);
+      return i;
+    }).filter(function (i) { return i.qty > 0; });
+    var savedWish = read(WISH_KEY, []);
+    wish = Array.isArray(savedWish) ? savedWish.filter(Boolean) : [];
   }
 
   function persist() {
@@ -52,10 +59,14 @@
 
     add: function (product, qty, opts) {
       if (!product || !product.id) return;
-      var q = Math.max(1, Number(qty) || 1);
+      var q = Math.max(1, Math.floor(Number(qty) || 1));
       var existing = items.find(function (i) { return i.id === product.id; });
       var stock = Number(product.stock_quantity);
-      var max = isNaN(stock) ? 999 : Math.max(1, stock);
+      if (!isNaN(stock) && stock <= 0) {
+        window.SG.toast('This product is currently out of stock', 'error');
+        return;
+      }
+      var max = isNaN(stock) ? 999 : Math.floor(stock);
 
       if (existing) {
         existing.qty = Math.min(max, Number(existing.qty) + q);
@@ -87,9 +98,11 @@
     setQty: function (id, qty) {
       var it = items.find(function (i) { return i.id === id; });
       if (!it) return;
-      var q = Number(qty);
-      if (q <= 0) return Cart.remove(id);
-      it.qty = Math.min(it.stock || 999, q);
+      var q = Math.floor(Number(qty));
+      if (!Number.isFinite(q) || q <= 0) return Cart.remove(id);
+      var max = it.stock == null ? 999 : Number(it.stock);
+      if (!Number.isFinite(max) || max <= 0) return Cart.remove(id);
+      it.qty = Math.min(max, q);
       persist(); renderBadge(); renderDrawer();
     },
 
@@ -168,7 +181,9 @@
       (sub > 0 && remaining > 0
         ? '<div class="free-ship-note"><i class="fa-solid fa-truck-fast"></i> Add ' + U.money(remaining) + ' more for FREE delivery</div>'
         : (sub > 0 ? '<div class="free-ship-note"><i class="fa-solid fa-circle-check"></i> You unlocked FREE delivery!</div>' : '')) +
-      '<a class="btn btn--primary btn--block" href="checkout.html" style="margin-top:12px">Proceed to Checkout <i class="fa-solid fa-arrow-right"></i></a>' +
+      (items.length
+        ? '<a class="btn btn--primary btn--block" href="checkout.html" style="margin-top:12px">Proceed to Checkout <i class="fa-solid fa-arrow-right"></i></a>'
+        : '<a class="btn btn--primary btn--block" href="shop.html" style="margin-top:12px">Browse Products <i class="fa-solid fa-arrow-right"></i></a>') +
       '<button class="btn btn--outline btn--block btn--sm" data-cart-close style="margin-top:8px">Continue Shopping</button>'
     );
   }

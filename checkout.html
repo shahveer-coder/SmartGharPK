@@ -18,8 +18,8 @@
   <link rel="preload" href="/vendor/fonts/poppins-400.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/vendor/fa/css/all.min.css">
   <link rel="stylesheet" href="/vendor/aos.css">
-  <link rel="stylesheet" href="/css/style.css?v=20261030e">
-  <link rel="stylesheet" href="/css/animations.css?v=20261030e">
+  <link rel="stylesheet" href="/css/style.css?v=20261030g">
+  <link rel="stylesheet" href="/css/animations.css?v=20261030g">
   
 </head>
 <body class="page-checkout">
@@ -75,7 +75,6 @@
       <a href="category.html?c=kitchen-gadgets">Categories <i class="fa-solid fa-arrow-right"></i></a>
       <a href="about.html">About Us <i class="fa-solid fa-arrow-right"></i></a>
       <a href="track-order.html">Track Order <i class="fa-solid fa-arrow-right"></i></a>
-      <a href="checkout.html">Checkout <i class="fa-solid fa-arrow-right"></i></a>
     </nav>
     <div class="mobile-menu__cta">
       <a class="btn btn--wa" data-wa-link data-wa-text="Hi Smart Ghar! I need help choosing a product."><i class="fa-brands fa-whatsapp"></i> Chat on WhatsApp</a>
@@ -109,6 +108,12 @@
 
     <div class="section">
       <div class="container checkout-layout">
+        <section class="checkout-empty" data-checkout-empty role="status" aria-live="polite">
+          <span class="ic"><i class="fa-solid fa-bag-shopping"></i></span>
+          <h2>Your cart is empty</h2>
+          <p>Add a product to your cart before continuing to checkout.</p>
+          <a class="btn btn--primary" href="shop.html"><i class="fa-solid fa-arrow-left"></i> Browse Products</a>
+        </section>
         <form class="checkout-form" data-checkout-form novalidate>
           <div class="card-box" style="margin-bottom:16px">
             <div class="card-box__head"><span class="step">1</span><h3>Contact Information</h3></div>
@@ -201,7 +206,7 @@
             </div>
           </div>
 
-          <button class="btn btn--primary btn--lg btn--block" type="submit" data-place-order>
+          <button class="btn btn--primary btn--lg btn--block" type="submit" data-place-order disabled>
             <i class="fa-solid fa-lock"></i> Place Order
           </button>
           <p style="font-size:.74rem;color:var(--muted);text-align:center;margin-top:10px">
@@ -314,9 +319,9 @@
 
   <script src="/vendor/supabase.js"></script>
   <script src="/vendor/aos.js"></script>
-  <script src="/js/supabase-config.js?v=20261030e"></script>
-  <script src="/js/cart.js?v=20261030e"></script>
-  <script src="/js/main.js?v=20261030e"></script>
-  <script src="/js/checkout.js?v=20261030e"></script>
+  <script src="/js/supabase-config.js?v=20261030g"></script>
+  <script src="/js/cart.js?v=20261030g"></script>
+  <script src="/js/main.js?v=20261030g"></script>
+  <script src="/js/checkout.js?v=20261030g"></script>
 </body>
 </html>
