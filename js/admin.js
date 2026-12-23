@@ -7,6 +7,8 @@
   var U = SG.utils;
   var sb = SG.sb;
 
+  var FEATURE_KEYS = ['announcement_bar', 'trust_strip', 'categories', 'featured_products', 'coupon_offer', 'benefits', 'best_sellers', 'reviews', 'instagram', 'newsletter'];
+
   var state = {
     orders: [],
     products: [],
@@ -841,6 +843,11 @@
     set('easypaisa', ep.easypaisa); set('jazzcash', ep.jazzcash);
     if (ctrl(f, 'store_status')) ctrl(f, 'store_status').checked = s.store_status !== false;
     if (ctrl(f, 'cod_enabled')) ctrl(f, 'cod_enabled').checked = s.cod_enabled !== false;
+    var features = s.storefront_features || {};
+    FEATURE_KEYS.forEach(function (key) {
+      var feature = ctrl(f, 'feature_' + key);
+      if (feature) feature.checked = features[key] !== false;
+    });
     if (window.SGImages) window.SGImages.sync();
   }
 
@@ -860,7 +867,11 @@
       social_links: { instagram: val(f, 'instagram').trim(), facebook: val(f, 'facebook').trim(), tiktok: val(f, 'tiktok').trim(), youtube: val(f, 'youtube').trim() },
       bank_details: { bank: val(f, 'bank_name').trim(), title: val(f, 'bank_title').trim(), account: val(f, 'bank_account').trim() },
       easypaisa: { easypaisa: val(f, 'easypaisa').trim(), jazzcash: val(f, 'jazzcash').trim(), title: val(f, 'bank_title').trim() },
-      cod_enabled: checked(f, 'cod_enabled')
+      cod_enabled: checked(f, 'cod_enabled'),
+      storefront_features: FEATURE_KEYS.reduce(function (features, key) {
+        features[key] = checked(f, 'feature_' + key);
+        return features;
+      }, {})
     };
     var res;
     if (state.settings && state.settings.id) {

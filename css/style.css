@@ -45,6 +45,7 @@
 
   --container:1240px;
   --pad:18px;
+  --card-pad:clamp(16px,2vw,22px);
 
   --f-head:'Playfair Display',Georgia,'Times New Roman',serif;
   --f-body:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
@@ -72,6 +73,7 @@ s{color:var(--muted)}
 .section{padding-block:56px}
 .section--cream{background:var(--cream)}
 .section--tight{padding-block:40px}
+.is-feature-hidden{display:none!important}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 /* ---------- Typography helpers ---------- */
@@ -432,7 +434,7 @@ s{color:var(--muted)}
 /* ---------- Why cards ---------- */
 .value-grid{display:grid;gap:14px}
 .value-card{
-  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:var(--card-pad);
   transition:transform var(--t),box-shadow var(--t),border-color var(--t);position:relative;overflow:hidden;
 }
 .value-card:hover{transform:translateY(-6px);box-shadow:var(--shadow);border-color:rgba(34,197,94,.35)}
@@ -465,7 +467,7 @@ s{color:var(--muted)}
 /* ---------- Reviews ---------- */
 .review-grid{display:grid;gap:14px}
 .review-card{
-  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:22px;position:relative;
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:var(--card-pad);position:relative;
   transition:transform var(--t),box-shadow var(--t);
 }
 .review-card:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
@@ -887,6 +889,7 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
   :root{--nav-h:76px;--pad:24px}
   .summary-card{position:sticky;top:84px}
   .section{padding-block:72px}
+  .section--tight{padding-block:48px}
   .brand__text{display:block}
   .brand img{height:50px}
   .header.is-stuck .brand img{height:44px}
@@ -935,6 +938,7 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
   .cat-grid{grid-template-columns:repeat(4,1fr)}
   .cat-card{min-height:280px}
   .section{padding-block:88px}
+  .section--tight{padding-block:56px}
   .pd-layout{grid-template-columns:1.05fr 1fr;gap:44px}
   .carousel__track{grid-auto-columns:minmax(240px,1fr)}
 }
@@ -955,7 +959,7 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
 .search-results{max-height:min(52vh,420px)}
 .summary-card{position:static;min-width:0}
 .checkout-layout,.checkout-form,.card-box,.summary-card{min-width:0}
-.card-box{padding:clamp(15px,4vw,20px)}
+.card-box{padding:var(--card-pad)}
 .summary-line{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}
 .summary-line img{width:48px;height:48px}
 .summary-line h4{overflow-wrap:anywhere}

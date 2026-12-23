@@ -181,8 +181,12 @@ create table if not exists public.settings (
   bank_details jsonb default '{"bank":"Meezan Bank","title":"Smart Ghar","account":"0000 0000 0000 0000"}'::jsonb,
   easypaisa jsonb default '{"easypaisa":"0318 2158561","jazzcash":"0318 2158561","title":"Smart Ghar"}'::jsonb,
   cod_enabled boolean default true,
+  storefront_features jsonb not null default '{"announcement_bar":true,"trust_strip":true,"categories":true,"featured_products":true,"coupon_offer":true,"benefits":true,"best_sellers":true,"reviews":true,"instagram":true,"newsletter":true}'::jsonb,
   updated_at timestamptz default now()
 );
+
+-- Add the homepage feature switches to existing installations safely.
+alter table public.settings add column if not exists storefront_features jsonb not null default '{"announcement_bar":true,"trust_strip":true,"categories":true,"featured_products":true,"coupon_offer":true,"benefits":true,"best_sellers":true,"reviews":true,"instagram":true,"newsletter":true}'::jsonb;
 
 -- ---------- CATEGORY PRODUCT COUNTS ----------
 create or replace function public.refresh_category_counts()

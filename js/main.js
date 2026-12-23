@@ -153,6 +153,27 @@
     });
   }
 
+  /* ---------------- Storefront feature toggles ---------------- */
+  var FEATURE_DEFAULTS = {
+    announcement_bar: true, trust_strip: true, categories: true, featured_products: true,
+    coupon_offer: true, benefits: true, best_sellers: true, reviews: true, instagram: true, newsletter: true
+  };
+
+  function applyStorefrontFeatures(settings) {
+    var features = settings || {};
+    Object.keys(FEATURE_DEFAULTS).forEach(function (key) {
+      var enabled = features[key] !== false;
+      document.querySelectorAll('[data-feature="' + key + '"]').forEach(function (node) {
+        node.classList.toggle('is-feature-hidden', !enabled);
+      });
+      if (key === 'announcement_bar') {
+        document.querySelectorAll('.announce').forEach(function (node) {
+          node.classList.toggle('is-feature-hidden', !enabled);
+        });
+      }
+    });
+  }
+
   /* ---------------- Settings from Supabase ---------------- */
   async function loadSettings() {
     if (!SG.sb) return;
@@ -160,6 +181,7 @@
       var res = await SG.sb.from('settings').select('*').limit(1).maybeSingle();
       var s = res.data;
       if (!s) return;
+      applyStorefrontFeatures(s.storefront_features);
       if (s.whatsapp_number) {
         SITE.whatsapp = String(s.whatsapp_number).replace(/[^0-9]/g, '');
         document.querySelectorAll('[data-wa-link]').forEach(function (a) {
@@ -179,7 +201,24 @@
       document.querySelectorAll('[data-wa-display]').forEach(function (el) {
         el.textContent = s.whatsapp_number ? '+' + String(s.whatsapp_number).replace(/^(\d{2})(\d{3})(\d{7})$/, '$1 $2 $3') : SITE.whatsappDisplay;
       });
-      document.querySelectorAll('[data-store-email]').forEach(function (el) { if (s.support_email) el.textContent = s.support_email; });
+      document.querySelectorAll('[data-store-email]').forEach(function (el) {
+        if (!s.support_email) return;
+        el.textContent = s.support_email;
+        el.href = 'mailto:' + s.support_email;
+      });
+      var socialHosts = { instagram: 'instagram.com', facebook: 'facebook.com', tiktok: 'tiktok.com', youtube: 'youtube.com' };
+      var socials = s.social_links || {};
+      Object.keys(socialHosts).forEach(function (platform) {
+        var url = String(socials[platform] || '').trim();
+        var safe = /^https:\/\//i.test(url);
+        document.querySelectorAll('a[href*="' + socialHosts[platform] + '"]').forEach(function (a) {
+          if (!url || !safe) {
+            a.classList.add('is-feature-hidden');
+            return;
+          }
+          a.href = url;
+        });
+      });
     } catch (err) {
       /* settings are non-critical */
     }
