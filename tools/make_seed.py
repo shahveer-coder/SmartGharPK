@@ -13,6 +13,10 @@ CATS = [
      "/images/products/cat-storage.png"),
     ("Gift Items", "gift-items", "🎁", "Thoughtful gadgets that make perfect presents.",
      "/images/products/cat-gift.png"),
+    ("Bathroom & Hygiene", "bathroom-hygiene", "🧼", "Practical upgrades for cleaner, more comfortable bathrooms.",
+     "/images/products/cat-bathroom.png"),
+    ("Laundry & Organization", "laundry-organization", "🧺", "Simple ways to keep laundry and everyday essentials organized.",
+     "/images/products/cat-laundry.png"),
 ]
 
 P = [
@@ -20,13 +24,13 @@ P = [
     ("Manual Food Chopper 900ml", "Kitchen Gadgets", 1499, 999, 50, "chopper.png", True, "best_seller", 4.8, 214),
     ("Electric Egg Beater & Mixer", "Kitchen Gadgets", 2299, 1799, 30, "egg-beater.png", True, "hot_deal", 4.7, 168),
     ("Vegetable Slicer Mandoline", "Kitchen Gadgets", 1799, 1299, 45, "mandoline.png", False, "new", 4.6, 121),
-    ("Automatic Soap Dispenser Touchless", "Home Essentials", 2499, 1999, 25, "soap-dispenser.png", True, "hot_deal", 4.7, 96),
+    ("Automatic Soap Dispenser Touchless", "Bathroom & Hygiene", 2499, 1999, 25, "soap-dispenser.png", True, "hot_deal", 4.7, 96),
     ("Silicone Spatula Set (6 Pieces)", "Kitchen Gadgets", 1299, 899, 60, "spatula-set.png", False, "best_seller", 4.9, 287),
     ("Air Fryer 4L Digital", "Kitchen Gadgets", 15999, 12999, 10, "air-fryer.png", True, "limited", 4.9, 63),
     ("Oil Sprayer Spray Bottle 100ml", "Kitchen Gadgets", 899, 599, 80, "oil-sprayer.png", False, "new", 4.4, 58),
     ("LED Night Lamp with Touch Control", "Home Essentials", 1999, 1499, 40, "night-lamp.png", True, "new", 4.6, 142),
-    ("Foldable Clothes Drying Rack", "Home Essentials", 3499, 2799, 20, "drying-rack.png", False, "best_seller", 4.5, 87),
-    ("4-Tier Shoe Rack Organizer", "Home Essentials", 2999, 2299, 35, "shoe-rack.png", False, "hot_deal", 4.6, 118),
+    ("Foldable Clothes Drying Rack", "Laundry & Organization", 3499, 2799, 20, "drying-rack.png", False, "best_seller", 4.5, 87),
+    ("4-Tier Shoe Rack Organizer", "Laundry & Organization", 2999, 2299, 35, "shoe-rack.png", False, "hot_deal", 4.6, 118),
     ("Airtight Food Container Set (10 Pcs)", "Storage Solutions", 2499, 1799, 55, "food-containers.png", True, "best_seller", 4.8, 196),
     ("Under-Bed Storage Box with Wheels", "Storage Solutions", 1799, 1299, 40, "under-bed-storage.png", False, "new", 4.4, 74),
     ("Rotating Kitchen Spice Rack", "Storage Solutions", 2299, 1699, 30, "spice-rack.png", False, "limited", 4.5, 109),
@@ -126,6 +130,9 @@ for (title, cat, orig, sale, stock, img, feat, tag, rating, reviews) in P:
             XML(title), XML(short), XML(DESC[img]), XML(cat), orig, sale, stock, img, gallery, feats, tags,
             "true" if feat else "false", rating, reviews))
 A(",\n".join(rows) + ";\n")
+A("insert into public.products (title, short_description, full_description, category, original_price, sale_price, stock_quantity, image_url, image_gallery, key_features, tags, is_featured, is_active, rating, review_count) values")
+A("('Cordless Spin Scrubber', 'Draft listing — confirm supplier details before publishing.', 'Draft listing. Confirm product specifications, price and stock before activating this product.', 'Bathroom & Hygiene', 0, null, 0, '/images/products/spin-scrubber.png', '[\"/images/products/spin-scrubber.png\"]'::jsonb, '[]'::jsonb, '[]'::jsonb, false, false, 0, 0),")
+A("('Foldable Laundry Basket', 'Draft listing — confirm supplier details before publishing.', 'Draft listing. Confirm product specifications, price and stock before activating this product.', 'Laundry & Organization', 0, null, 0, '/images/products/laundry-basket.png', '[\"/images/products/laundry-basket.png\"]'::jsonb, '[]'::jsonb, '[]'::jsonb, false, false, 0, 0);\n")
 
 A("insert into public.coupons (code, discount_type, discount_value, min_order_amount, max_discount_cap, valid_from, valid_till, usage_limit, is_active) values")
 A("('SMART20', 'percentage', 20, 1500, 1000, current_date - 30, current_date + 180, 500, true),")

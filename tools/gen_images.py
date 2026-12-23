@@ -9,6 +9,7 @@ Run:  python3 tools/gen_images.py      (requires pillow)
 """
 import math
 import os
+import sys
 from PIL import Image, ImageDraw, ImageFilter
 
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "images")
@@ -127,6 +128,44 @@ def p_dispenser(d):
         el(d, [x - r, y - r, x + r, y + r], LIME)
     el(d, [250, 465, 290, 495], GRAY)
     el(d, [310, 465, 350, 495], GRAY)
+
+
+def p_spinscrubber(d):
+    # Cordless electric spin scrubber with a long shaft and replaceable brush head.
+    rr(d, [246, 142, 354, 274], 34, DARK)
+    rr(d, [260, 160, 340, 212], 22, GREEN)
+    rr(d, [279, 178, 321, 190], 6, INK)
+    el(d, [292, 180, 307, 188], LIME)
+    rr(d, [277, 250, 323, 300], 16, (203, 209, 214))
+    ln(d, [(300, 288), (300, 452)], METAL, 22)
+    ln(d, [(300, 295), (300, 445)], WHITE, 5)
+    rr(d, [266, 410, 334, 438], 12, GREEN)
+    # circular brush head and soft bristles
+    el(d, [207, 430, 393, 510], WHITE, GRAY, 3)
+    el(d, [226, 440, 374, 500], (240, 253, 244), GREEN, 3)
+    for x in range(238, 365, 18):
+        ln(d, [(x, 455), (x - 10, 480)], GREEN if x % 2 else DARK, 4)
+        ln(d, [(x, 455), (x + 10, 480)], GREEN if x % 2 else DARK, 4)
+    el(d, [278, 450, 322, 490], LIME)
+    el(d, [286, 458, 314, 482], DARK)
+
+
+def p_laundrybasket(d):
+    # Soft-sided collapsible hamper with clean folded laundry.
+    poly(d, [(190, 270), (410, 270), (382, 480), (218, 480)], (220, 252, 231), DARK, 4)
+    rr(d, [180, 242, 420, 290], 18, GREEN)
+    rr(d, [207, 294, 393, 458], 18, (235, 245, 238))
+    for x in (230, 260, 290, 320, 350, 380):
+        rr(d, [x, 320, x + 8, 410], 4, (198, 221, 207))
+    # folded towels above the basket
+    rr(d, [210, 206, 385, 248], 12, WHITE, GRAY, 2)
+    rr(d, [235, 170, 400, 213], 12, (187, 247, 208), GREEN, 2)
+    rr(d, [252, 136, 382, 178], 12, (254, 249, 243), GRAY, 2)
+    # carry handles and feet
+    el(d, [206, 235, 244, 286], None, DARK, 7)
+    el(d, [356, 235, 394, 286], None, DARK, 7)
+    rr(d, [220, 466, 268, 488], 9, DARK)
+    rr(d, [332, 466, 380, 488], 9, DARK)
 
 
 def p_spatula(d):
@@ -301,14 +340,22 @@ PRODUCTS = {
     "spice-rack.png": p_spicerack,
     "usb-blender.png": p_blender,
     "smart-watch.png": p_watch,
+    "spin-scrubber.png": p_spinscrubber,
+    "laundry-basket.png": p_laundrybasket,
 }
+
+NEW_PRODUCT_ASSETS = {"spin-scrubber.png", "laundry-basket.png"}
 
 CATEGORIES = {
     "cat-kitchen.png": (p_chopper, "🍳"),
     "cat-home.png": (p_lamp, "🏠"),
     "cat-storage.png": (p_containers, "📦"),
     "cat-gift.png": (p_watch, "🎁"),
+    "cat-bathroom.png": (p_dispenser, "🧼"),
+    "cat-laundry.png": (p_laundrybasket, "🧺"),
 }
+
+NEW_CATEGORY_ASSETS = {"cat-bathroom.png", "cat-laundry.png"}
 
 
 def save(img, path, size):
@@ -320,15 +367,18 @@ def save(img, path, size):
 
 def main():
     os.makedirs(P_DIR, exist_ok=True)
+    new_only = "--new-only" in sys.argv
+    products = [(name, fn) for name, fn in PRODUCTS.items() if not new_only or name in NEW_PRODUCT_ASSETS]
+    categories = [(name, value) for name, value in CATEGORIES.items() if not new_only or name in NEW_CATEGORY_ASSETS]
     print("products:")
-    for name, fn in PRODUCTS.items():
+    for name, fn in products:
         img = canvas()
         d = ImageDraw.Draw(img)
         fn(d)
         save(img, os.path.join(P_DIR, name), (800, 800))
 
     print("categories:")
-    for name, (fn, _icon) in CATEGORIES.items():
+    for name, (fn, _icon) in categories:
         W, H = 1200, 800
         img = Image.new("RGB", (W, H), WHITE)
         d = ImageDraw.Draw(img)
