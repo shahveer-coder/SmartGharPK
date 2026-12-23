@@ -169,6 +169,7 @@
     if (grid) grid.innerHTML = skeletons(8);
     if (best) best.innerHTML = skeletons(6).replace(/sk-card/g, 'sk-card');
     if (catWrap) catWrap.innerHTML = '<div class="skeleton" style="height:190px;border-radius:16px"></div>'.repeat(4);
+    if (reviewWrap) reviewWrap.innerHTML = '<div class="skeleton" style="height:180px;border-radius:16px"></div>'.repeat(3);
 
     try {
       if (grid) {
@@ -199,7 +200,7 @@
           }
           var categories = Array.isArray(catRes.data) ? catRes.data : [];
           catWrap.innerHTML = categories.length ? categories.map(function (c, i) {
-            return '<a class="cat-card" href="category.html?c=' + encodeURIComponent(c.slug) + '" data-aos="zoom-in" data-aos-delay="' + (i * 100) + '">' +
+            return '<a class="cat-card reveal-now" href="category.html?c=' + encodeURIComponent(c.slug) + '" style="animation-delay:' + (i * 90) + 'ms">' +
               '<img src="' + U.esc(U.safeUrl(c.image_url, '/images/products/cat-kitchen.png')) + '" alt="' + U.esc(c.name) + '" loading="lazy">' +
               '<div class="cat-card__body">' +
                 '<span class="cat-card__icon">' + U.esc(c.icon || '🛍️') + '</span>' +
@@ -214,24 +215,31 @@
         }
       }
       if (reviewWrap) {
-        var rv = await sb.from('reviews')
-          .select('customer_name,rating,review_text,created_at,products(title)')
-          .eq('is_approved', true).order('created_at', { ascending: false }).limit(6);
-        var cities = ['Karachi', 'Lahore', 'Islamabad', 'Multan', 'Rawalpindi', 'Faisalabad'];
-        reviewWrap.innerHTML = (rv.data || []).map(function (r, i) {
-          var initials = (r.customer_name || 'C').split(' ').map(function (s) { return s.charAt(0); }).join('').slice(0, 2).toUpperCase();
-          return '<article class="review-card" data-aos="flip-left" data-aos-delay="' + (i * 100) + '">' +
-            '<span class="quote">”</span>' +
-            '<div class="review-card__top">' +
-              '<span class="avatar">' + U.esc(initials) + '</span>' +
-              '<div><b>' + U.esc(r.customer_name) + '</b><small>' + cities[i % cities.length] + ' • ' + U.timeAgo(r.created_at) + '</small></div>' +
-            '</div>' +
-            '<div class="stars" style="margin-bottom:8px">' + U.stars(r.rating) + '</div>' +
-            '<p>“' + U.esc(r.review_text) + '”</p>' +
-            '<span class="verified"><i class="fa-solid fa-circle-check"></i> Verified Purchase</span>' +
-            (r.products ? '<span class="review-card__product">Purchased: <a href="shop.html?q=' + encodeURIComponent(r.products.title) + '">' + U.esc(r.products.title) + '</a></span>' : '') +
-          '</article>';
-        }).join('');
+        try {
+          var rv = await sb.from('reviews')
+            .select('customer_name,rating,review_text,created_at,products(title)')
+            .eq('is_approved', true).order('created_at', { ascending: false }).limit(6);
+          if (rv.error) throw rv.error;
+          var reviews = Array.isArray(rv.data) ? rv.data : [];
+          var cities = ['Karachi', 'Lahore', 'Islamabad', 'Multan', 'Rawalpindi', 'Faisalabad'];
+          reviewWrap.innerHTML = reviews.length ? reviews.map(function (r, i) {
+            var initials = (r.customer_name || 'C').split(' ').map(function (s) { return s.charAt(0); }).join('').slice(0, 2).toUpperCase();
+            return '<article class="review-card reveal-now" style="animation-delay:' + (i * 90) + 'ms">' +
+              '<span class="quote">”</span>' +
+              '<div class="review-card__top">' +
+                '<span class="avatar">' + U.esc(initials) + '</span>' +
+                '<div><b>' + U.esc(r.customer_name) + '</b><small>' + cities[i % cities.length] + ' • ' + U.timeAgo(r.created_at) + '</small></div>' +
+              '</div>' +
+              '<div class="stars" style="margin-bottom:8px">' + U.stars(r.rating) + '</div>' +
+              '<p>“' + U.esc(r.review_text) + '”</p>' +
+              '<span class="verified"><i class="fa-solid fa-circle-check"></i> Verified Purchase</span>' +
+              (r.products ? '<span class="review-card__product">Purchased: <a href="shop.html?q=' + encodeURIComponent(r.products.title) + '">' + U.esc(r.products.title) + '</a></span>' : '') +
+            '</article>';
+          }).join('') : '<p class="empty-state" style="grid-column:1/-1;padding:24px">Customer reviews will appear here soon.</p>';
+        } catch (reviewError) {
+          console.error('Could not load reviews:', reviewError);
+          reviewWrap.innerHTML = '<p class="empty-state" style="grid-column:1/-1;padding:24px">Customer reviews are temporarily unavailable.</p>';
+        }
       }
       initCarousel();
       // AOS was initialized before these async cards existed; register them now
@@ -243,6 +251,9 @@
       if (best && best.querySelector('.sk-card')) errorState(best, 'Best sellers are temporarily unavailable.');
       if (catWrap && catWrap.querySelector('.skeleton')) {
         catWrap.innerHTML = '<p class="empty-state" style="grid-column:1/-1;padding:24px">Categories are temporarily unavailable. <a class="link-underline" href="shop.html">Browse all products</a>.</p>';
+      }
+      if (reviewWrap && reviewWrap.querySelector('.skeleton')) {
+        reviewWrap.innerHTML = '<p class="empty-state" style="grid-column:1/-1;padding:24px">Customer reviews are temporarily unavailable.</p>';
       }
     }
   }
