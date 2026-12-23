@@ -959,6 +959,11 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
 .filters__close,.icon-btn,.carousel__btn,.qty button{min-width:44px;min-height:44px}
 .field input,.field select,.field textarea,.promo input,.search-field input,.track-search input{font-size:16px}
 
+@media (max-width:767px){
+  /* Checkout already has WhatsApp in the fixed bottom navigation; keep the
+     floating shortcut from covering phone/email fields while scrolling. */
+  .page-checkout .wa-float{display:none}
+}
 @media (max-width:420px){
   .search-overlay{padding-inline:10px}
   .search-field{display:grid;grid-template-columns:20px minmax(0,1fr);border-radius:14px;padding:8px 10px;gap:6px}
