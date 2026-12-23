@@ -21,6 +21,9 @@
     if (coupon && coupon.free_shipping) ship = 0;
     var total = Math.max(0, sub + ship - discount);
 
+    var checkoutLayout = document.querySelector('.checkout-layout');
+    if (checkoutLayout) checkoutLayout.classList.toggle('is-empty', !items.length);
+
     if (!items.length) {
       wrap.innerHTML = '<div class="cart-empty" style="padding:24px 6px">' +
         '<i class="fa-solid fa-bag-shopping"></i>' +
@@ -177,10 +180,16 @@
 
   /* ---------------- Submit ---------------- */
   var btn = document.querySelector('[data-place-order]');
+  var isSubmitting = false;
 
   form.addEventListener('submit', async function (e) {
     e.preventDefault();
-    if (!SG.cart.all().length) { SG.toast('Your cart is empty', 'error'); return; }
+    if (isSubmitting) return;
+    if (!SG.cart.all().length) {
+      renderSummary();
+      SG.toast('Your cart is empty. Add a product before placing an order.', 'error');
+      return;
+    }
     if (!validate()) return;
 
     var summary = renderSummary();
@@ -206,6 +215,7 @@
       total_amount: summary.total
     };
 
+    isSubmitting = true;
     btn.disabled = true;
     var original = btn.innerHTML;
     btn.innerHTML = '<span class="spinner"></span> Placing your order…';
@@ -240,7 +250,8 @@
       if (/cart is empty/i.test(msg)) msg = 'Your cart is empty.';
       SG.toast(msg, 'error', 5000);
     } finally {
-      btn.disabled = false;
+      isSubmitting = false;
+      btn.disabled = !SG.cart.all().length;
       btn.innerHTML = original;
     }
   });
@@ -252,6 +263,18 @@
     });
   });
 
-  document.addEventListener('sg:cart-changed', renderSummary);
+  document.addEventListener('sg:cart-changed', function () {
+    if (coupon) {
+      coupon = null;
+      if (promoMsg) {
+        promoMsg.style.display = 'block';
+        promoMsg.style.color = 'var(--muted)';
+        promoMsg.textContent = 'Cart changed. Apply your coupon again to refresh the discount.';
+      }
+      var promoInput = document.querySelector('[data-promo-input]');
+      if (promoInput) promoInput.value = '';
+    }
+    renderSummary();
+  });
   renderSummary();
 })(window, document);
