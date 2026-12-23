@@ -186,21 +186,32 @@
         best.innerHTML = sellers.map(cardHtml).join('');
       }
       if (catWrap) {
-        var res = await sb.from('categories').select('*').eq('is_active', true).order('name');
-        var counts = {};
-        (await sb.from('products').select('category').eq('is_active', true)).data.forEach(function (r) {
-          counts[r.category] = (counts[r.category] || 0) + 1;
-        });
-        catWrap.innerHTML = (res.data || []).map(function (c, i) {
-          return '<a class="cat-card" href="category.html?c=' + encodeURIComponent(c.slug) + '" data-aos="zoom-in" data-aos-delay="' + (i * 100) + '">' +
-            '<img src="' + U.esc(U.safeUrl(c.image_url, '/images/products/cat-kitchen.png')) + '" alt="' + U.esc(c.name) + '" loading="lazy">' +
-            '<div class="cat-card__body">' +
-              '<span class="cat-card__icon">' + U.esc(c.icon || '🛍️') + '</span>' +
-              '<h3>' + U.esc(c.name) + '</h3>' +
-              '<span class="cat-card__meta">' + (counts[c.name] || c.product_count || 0) + ' products</span><br>' +
-              '<span class="cat-card__link">Shop Now <i class="fa-solid fa-arrow-right"></i></span>' +
-            '</div></a>';
-        }).join('');
+        try {
+          var catRes = await sb.from('categories').select('*').eq('is_active', true).order('name');
+          if (catRes.error) throw catRes.error;
+          var counts = {};
+          var productCats = await sb.from('products').select('category').eq('is_active', true);
+          // Category cards should still render if the optional count query fails.
+          if (!productCats.error && Array.isArray(productCats.data)) {
+            productCats.data.forEach(function (r) {
+              counts[r.category] = (counts[r.category] || 0) + 1;
+            });
+          }
+          var categories = Array.isArray(catRes.data) ? catRes.data : [];
+          catWrap.innerHTML = categories.length ? categories.map(function (c, i) {
+            return '<a class="cat-card" href="category.html?c=' + encodeURIComponent(c.slug) + '" data-aos="zoom-in" data-aos-delay="' + (i * 100) + '">' +
+              '<img src="' + U.esc(U.safeUrl(c.image_url, '/images/products/cat-kitchen.png')) + '" alt="' + U.esc(c.name) + '" loading="lazy">' +
+              '<div class="cat-card__body">' +
+                '<span class="cat-card__icon">' + U.esc(c.icon || '🛍️') + '</span>' +
+                '<h3>' + U.esc(c.name) + '</h3>' +
+                '<span class="cat-card__meta">' + (counts[c.name] || c.product_count || 0) + ' products</span><br>' +
+                '<span class="cat-card__link">Shop Now <i class="fa-solid fa-arrow-right"></i></span>' +
+              '</div></a>';
+          }).join('') : '<p class="empty-state" style="grid-column:1/-1;padding:24px">No categories are available right now. <a class="link-underline" href="shop.html">Browse all products</a>.</p>';
+        } catch (categoryError) {
+          console.error('Could not load categories:', categoryError);
+          catWrap.innerHTML = '<p class="empty-state" style="grid-column:1/-1;padding:24px">Categories are temporarily unavailable. <a class="link-underline" href="shop.html">Browse all products</a>.</p>';
+        }
       }
       if (reviewWrap) {
         var rv = await sb.from('reviews')
@@ -223,9 +234,16 @@
         }).join('');
       }
       initCarousel();
+      // AOS was initialized before these async cards existed; register them now
+      // so zoom/review tiles don't remain transparent and leave a blank block.
+      if (window.AOS && typeof window.AOS.refreshHard === 'function') window.AOS.refreshHard();
     } catch (err) {
       console.error(err);
       errorState(grid, 'We could not reach the store database.');
+      if (best && best.querySelector('.sk-card')) errorState(best, 'Best sellers are temporarily unavailable.');
+      if (catWrap && catWrap.querySelector('.skeleton')) {
+        catWrap.innerHTML = '<p class="empty-state" style="grid-column:1/-1;padding:24px">Categories are temporarily unavailable. <a class="link-underline" href="shop.html">Browse all products</a>.</p>';
+      }
     }
   }
 
