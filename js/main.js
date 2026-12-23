@@ -39,6 +39,17 @@
     var input = overlay.querySelector('input[type="search"], input[type="text"]');
     var results = overlay.querySelector('.search-results');
     var cache = null;
+    var box = overlay.querySelector('.search-overlay__box');
+    var closeButton = overlay.querySelector('[data-search-close]');
+    if (!closeButton && box) {
+      closeButton = document.createElement('button');
+      closeButton.type = 'button';
+      closeButton.className = 'search-close';
+      closeButton.setAttribute('data-search-close', '');
+      closeButton.setAttribute('aria-label', 'Close search');
+      closeButton.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+      box.insertBefore(closeButton, box.firstChild);
+    }
 
     function open() {
       overlay.classList.add('is-open');

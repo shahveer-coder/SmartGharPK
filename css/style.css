@@ -879,6 +879,7 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
 .top-strip{display:none}
 @media (min-width:768px){
   :root{--nav-h:76px;--pad:24px}
+  .summary-card{position:sticky;top:84px}
   .section{padding-block:72px}
   .brand__text{display:block}
   .brand img{height:50px}
@@ -937,6 +938,46 @@ input[type=range]{width:100%;accent-color:var(--green);margin-top:6px}
 @media (max-width:1023px){
   /* keep the sticky bottom navbar from covering page footers (storefront only) */
   body:not(.admin-body){padding-bottom:calc(58px + env(safe-area-inset-bottom))}
+}
+/* ---------- Mobile polish and narrow-screen safeguards ---------- */
+.checkout-layout{grid-template-columns:minmax(0,1fr);width:100%;max-width:100%}
+.checkout-form,.checkout-layout>.summary-card{width:100%;max-width:100%;min-width:0}
+.checkout-form>*{min-width:0;max-width:100%}
+.search-overlay{padding:calc(12px + env(safe-area-inset-top)) 14px 14px;overflow-y:auto}
+.search-overlay__box{max-height:calc(100dvh - 26px - env(safe-area-inset-top));overflow-y:auto;border-radius:18px;padding:12px}
+.search-close{display:grid;place-items:center;margin:0 0 10px auto;width:44px;height:44px;border-radius:12px;color:var(--forest);background:var(--cream);font-size:1.1rem}
+.search-results{max-height:min(52vh,420px)}
+.summary-card{position:static;min-width:0}
+.checkout-layout,.checkout-form,.card-box,.summary-card{min-width:0}
+.card-box{padding:clamp(15px,4vw,20px)}
+.summary-line{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}
+.summary-line img{width:48px;height:48px}
+.summary-line h4{overflow-wrap:anywhere}
+.promo input{min-width:0}
+.track-search input{min-width:0}
+.filters--drawer{padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+.filters__close,.icon-btn,.carousel__btn,.qty button{min-width:44px;min-height:44px}
+.field input,.field select,.field textarea,.promo input,.search-field input,.track-search input{font-size:16px}
+
+@media (max-width:767px){
+  /* Checkout already has WhatsApp in the fixed bottom navigation; keep the
+     floating shortcut from covering phone/email fields while scrolling. */
+  .page-checkout .wa-float{display:none}
+}
+@media (max-width:420px){
+  .search-overlay{padding-inline:10px}
+  .search-field{display:grid;grid-template-columns:20px minmax(0,1fr);border-radius:14px;padding:8px 10px;gap:6px}
+  .search-field input{min-width:0;width:100%;padding-inline:2px}
+  .search-field .btn{grid-column:1 / -1;width:100%;min-height:44px}
+  .shop-toolbar{gap:8px}
+  .shop-toolbar .count{flex-basis:100%;margin-right:0}
+  .shop-toolbar .select-mini{flex:1;min-width:0}
+  .checkout-layout{gap:14px}
+  .trust-row{justify-content:flex-start;gap:10px}
+  .trust-row span{font-size:.68rem}
+  .pay-option{padding:12px;gap:9px}
+  .pay-option small{line-height:1.45}
+  .summary-line b{font-size:.76rem}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
