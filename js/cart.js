@@ -60,6 +60,11 @@
     add: function (product, qty, opts) {
       if (!product || !product.id) return;
       var q = Math.max(1, Math.floor(Number(qty) || 1));
+      var price = Number(product.sale_price != null ? product.sale_price : product.original_price);
+      if (!Number.isFinite(price) || price < 0) {
+        window.SG.toast('This product price is unavailable right now', 'error');
+        return;
+      }
       var existing = items.find(function (i) { return i.id === product.id; });
       var stock = Number(product.stock_quantity);
       if (!isNaN(stock) && stock <= 0) {
@@ -70,11 +75,16 @@
 
       if (existing) {
         existing.qty = Math.min(max, Number(existing.qty) + q);
+        existing.stock = isNaN(stock) ? null : stock;
+        existing.price = price;
+        existing.original_price = Number(product.original_price);
+        existing.title = product.title;
+        existing.image = product.image_url;
       } else {
         items.push({
           id: product.id,
           title: product.title,
-          price: Number(product.sale_price != null ? product.sale_price : product.original_price),
+          price: price,
           original_price: Number(product.original_price),
           image: product.image_url,
           qty: Math.min(max, q),
