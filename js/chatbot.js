@@ -1,4 +1,4 @@
-/* Smart Ghar catalog helper — deterministic answers grounded in active catalog data. */
+/* Smart Ghar AI shopping assistant. AI calls go only to our same-origin serverless route. */
 (function (window, document) {
   'use strict';
   var SG = window.SG;
@@ -7,6 +7,7 @@
   var products = [];
   var loaded = false;
   var loading = null;
+  var history = [];
 
   function el(tag, cls, text) {
     var node = document.createElement(tag);
@@ -18,28 +19,28 @@
   function build() {
     var launcher = el('button', 'sg-chat-launcher');
     launcher.type = 'button';
-    launcher.setAttribute('aria-label', 'Ask Smart Ghar assistant');
+    launcher.setAttribute('aria-label', 'Open Smart Ghar AI assistant');
     launcher.setAttribute('aria-expanded', 'false');
-    launcher.innerHTML = '<span class="sg-chat-launcher__mark" aria-hidden="true"><i class="fa-solid fa-sparkles"></i></span><span class="sg-chat-launcher__tip">Ask Smart Ghar</span>';
+    launcher.innerHTML = '<img class="sg-chat-launcher__mark" src="/images/chatbot-mark.svg" alt=""><span class="sg-chat-launcher__tip">Smart Ghar AI assistant</span><span class="sg-chat-launcher__ping" aria-hidden="true"></span>';
 
     var panel = el('section', 'sg-chat');
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', 'Smart Ghar shopping assistant');
+    panel.setAttribute('aria-label', 'Smart Ghar AI shopping assistant');
     panel.setAttribute('aria-hidden', 'true');
-    panel.innerHTML = '<header class="sg-chat__head"><span class="sg-chat__logo"><i class="fa-solid fa-house"></i></span><span class="sg-chat__brand"><strong>Smart Ghar</strong><small><i></i> Shopping assistant</small></span><button type="button" class="sg-chat__close" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button></header>' +
-      '<div class="sg-chat__messages" aria-live="polite"></div><div class="sg-chat__quick"><button type="button" data-chat-prompt="Show me popular products">Popular products</button><button type="button" data-chat-prompt="How much is delivery?">Delivery</button></div>' +
-      '<form class="sg-chat__form"><input name="question" type="text" maxlength="240" placeholder="Ask about products…" aria-label="Your question" autocomplete="off"><button type="submit" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button></form><div class="sg-chat__note">Answers use Smart Ghar’s current catalog</div>';
+    panel.innerHTML = '<header class="sg-chat__head"><img class="sg-chat__logo" src="/images/chatbot-mark.svg" alt=""><span class="sg-chat__brand"><strong>Smart Ghar Assistant</strong><small><i></i> AI shopping help</small></span><button type="button" class="sg-chat__close" aria-label="Close chat"><i class="fa-solid fa-xmark"></i></button></header>' +
+      '<div class="sg-chat__messages" aria-live="polite" aria-relevant="additions"></div><div class="sg-chat__quick"><button type="button" data-chat-prompt="Popular products dikhao">Popular products</button><button type="button" data-chat-prompt="Delivery charges kya hain?">Delivery</button></div>' +
+      '<form class="sg-chat__form"><input name="question" type="text" maxlength="600" placeholder="Apna sawal likhein…" aria-label="Your question" autocomplete="off"><button type="submit" aria-label="Send message"><i class="fa-solid fa-arrow-up"></i></button></form><div class="sg-chat__note">AI answers can be imperfect · Verify prices at checkout</div>';
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
 
     var messages = panel.querySelector('.sg-chat__messages');
     var input = panel.querySelector('input[name="question"]');
+    var send = panel.querySelector('.sg-chat__form button');
     function open() {
       panel.classList.add('is-open'); panel.setAttribute('aria-hidden', 'false');
       launcher.setAttribute('aria-expanded', 'true');
-      if (!messages.childElementCount) addMessage('bot', 'Assalam-o-alaikum! 👋 Main Smart Ghar ka shopping assistant hoon. Product ka naam ya apni need batayein—main catalog se options dhoondta hoon.');
-      input.focus();
-      ensureCatalog();
+      if (!messages.childElementCount) addMessage('assistant', 'Assalam-o-alaikum! 👋 Main Smart Ghar ka AI shopping assistant hoon. Product, features ya apni need ke baare mein poochhein—main current catalog se madad karunga.');
+      input.focus(); ensureCatalog();
     }
     function close() {
       panel.classList.remove('is-open'); panel.setAttribute('aria-hidden', 'true'); launcher.setAttribute('aria-expanded', 'false'); launcher.focus();
@@ -51,62 +52,51 @@
     }
     function ensureCatalog() {
       if (loaded || loading || !SG.sb) return loading;
-      loading = SG.sb.from('products').select('id,title,short_description,full_description,category,sale_price,original_price,stock_quantity,image_url,is_active').eq('is_active', true).limit(200)
+      loading = SG.sb.from('products').select('id,title,short_description,full_description,category,sale_price,original_price,stock_quantity,image_url').eq('is_active', true).limit(200)
         .then(function (res) { if (!res.error) { products = res.data || []; loaded = true; } })
         .catch(function () {}).finally(function () { loading = null; });
       return loading;
     }
-    function rank(query) {
-      var words = query.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, ' ').split(/\s+/).filter(function (w) { return w.length > 1; });
-      return products.map(function (p) {
-        var hay = [p.title, p.category, p.short_description, p.full_description].join(' ').toLowerCase();
-        var score = words.reduce(function (sum, w) { return sum + (hay.indexOf(w) !== -1 ? (String(p.title).toLowerCase().indexOf(w) !== -1 ? 4 : 1) : 0); }, 0);
-        return { product: p, score: score };
-      }).filter(function (x) { return x.score > 0; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3).map(function (x) { return x.product; });
-    }
-    function showProducts(list) {
-      var wrap = el('div', 'sg-chat__products');
-      list.forEach(function (p) {
-        var card = el('a', 'sg-chat__product');
-        card.href = 'product-detail.html?id=' + encodeURIComponent(p.id);
-        var img = el('img'); img.src = U.safeUrl(p.image_url); img.alt = ''; img.loading = 'lazy';
-        var info = el('span', 'sg-chat__product-info');
-        info.appendChild(el('strong', '', p.title));
-        var price = Number(p.sale_price != null ? p.sale_price : p.original_price);
-        info.appendChild(el('small', '', Number.isFinite(price) && price > 0 ? U.money(price) : 'Price not listed'));
-        if (Number(p.stock_quantity) <= 0) info.appendChild(el('small', 'sg-chat__stock', 'Currently out of stock'));
-        card.appendChild(img); card.appendChild(info); wrap.appendChild(card);
+    function catalogContext() {
+      return products.slice(0, 40).map(function (p) {
+        return {
+          title: p.title,
+          category: p.category,
+          short_description: p.short_description,
+          full_description: p.full_description,
+          sale_price: p.sale_price,
+          original_price: p.original_price,
+          stock_quantity: p.stock_quantity
+        };
       });
-      messages.appendChild(wrap); messages.scrollTop = messages.scrollHeight;
+    }
+    function addSupportLink(question) {
+      var wa = el('a', 'sg-chat__support', 'WhatsApp support se baat karein');
+      wa.href = U.waLink('Hi Smart Ghar! I need help: ' + question); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
+      messages.appendChild(wa); messages.scrollTop = messages.scrollHeight;
     }
     async function answer(question) {
-      var q = question.trim(); if (!q) return;
+      var q = question.trim(); if (!q || send.disabled) return;
       addMessage('user', q);
-      input.value = '';
-      await ensureCatalog();
-      var low = q.toLowerCase();
-      if (/delivery|shipping|deliver|delivery fee|shipping fee|charges/.test(low)) {
-        var threshold = Number(SG.site.freeShipping) || 0;
-        var fee = Number(SG.site.shippingFee) || 0;
-        addMessage('bot', 'Delivery charges ' + (fee ? U.money(fee) : 'site settings ke mutabiq') + ' hain. ' + (threshold ? U.money(threshold) + ' ya us se zyada ke order par free delivery hai. ' : '') + 'Checkout par final charges confirm kar lena.');
-        return;
-      }
-      if (/cash on delivery|\bcod\b|payment|pay|easypaisa|jazzcash/.test(low)) {
-        addMessage('bot', 'Website par Cash on Delivery available hai. Checkout page par jo payment options aapke order ke liye show hon, unhein choose karein.');
-        return;
-      }
-      var results = rank(q);
-      if (results.length) {
-        addMessage('bot', 'Catalog mein ye matching options mile. Price aur stock current listing ke mutabiq hain:');
-        showProducts(results);
-      } else if (/popular|best|product|products|recommend|suggest|show/.test(low) && products.length) {
-        showProducts(products.slice(0, 3));
-        addMessage('bot', 'Yeh available catalog ke kuch products hain. Kisi specific need ya category ka naam batayein, main relevant items dhoond dunga.');
-      } else {
-        addMessage('bot', 'Is sawal ka verified jawab catalog mein nahi mila. WhatsApp par team se pooch sakte hain.');
-        var wa = el('a', 'sg-chat__support', 'WhatsApp support se poochein');
-        wa.href = U.waLink('Hi Smart Ghar! I have a question: ' + q); wa.target = '_blank'; wa.rel = 'noopener noreferrer';
-        messages.appendChild(wa); messages.scrollTop = messages.scrollHeight;
+      input.value = ''; send.disabled = true; launcher.classList.add('is-thinking');
+      history.push({ role: 'user', content: q });
+      var pending = addMessage('assistant', 'Soch raha hoon…'); pending.classList.add('is-typing');
+      try {
+        await ensureCatalog();
+        var response = await fetch('/api/chat', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ messages: history.slice(-10), catalog: catalogContext() })
+        });
+        var data = await response.json().catch(function () { return {}; });
+        if (!response.ok || !data.reply) throw new Error(data.error || 'Assistant abhi jawab nahi de saka.');
+        pending.textContent = data.reply; pending.classList.remove('is-typing');
+        history.push({ role: 'assistant', content: data.reply });
+      } catch (error) {
+        pending.textContent = error.message || 'Assistant abhi available nahi. Thori dair baad try karein.';
+        pending.classList.remove('is-typing'); addSupportLink(q);
+        history.pop();
+      } finally {
+        send.disabled = false; launcher.classList.remove('is-thinking'); messages.scrollTop = messages.scrollHeight;
       }
     }
 
