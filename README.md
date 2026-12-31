@@ -2,7 +2,7 @@
 
 A complete, production-ready e-commerce storefront **and** admin panel for the **Smart Ghar** brand, selling kitchen and home gadgets across Pakistan with **Cash on Delivery** and **WhatsApp ordering**.
 
-Built with plain **HTML5 + CSS3 + Vanilla JavaScript** (no frontend build step) and **Supabase** for the database, authentication and API layer. Vercel also hosts the serverless AI-chat endpoint; static-only hosts can serve the store, but need a compatible backend to enable AI chat.
+Built with plain **HTML5 + CSS3 + Vanilla JavaScript** (no frameworks, no build step) and **Supabase** for the database, authentication and API layer. Hosting is a static deploy — perfect for **Vercel**, Netlify or any static host.
 
 > **Smart Home. Easy Life.**
 
@@ -184,9 +184,7 @@ The frontend talks to Supabase using the **publishable/anon key**, which is safe
 - Create the admin user: Supabase Dashboard → **Authentication → Users → Add user** (`admin@smartghar.pk`, password of your choice, *Auto Confirm User* = on). The seed script that created the current admin uses a bcrypt hash inserted directly into `auth.users`.
 - Auth settings used: **Email provider enabled**, min password length 6, signups open (you can disable signups to keep only the admin).
 
-### 3. Deploy to Vercel
-
-To enable the AI shopping assistant, add `OPENAI_API_KEY` in **Vercel → Project → Settings → Environment Variables** for Production (and Preview if desired), then redeploy. Never put the secret in website JavaScript/HTML, Git, or chat. The `/api/chat` function defaults to `gpt-4o-mini`; optionally set `OPENAI_MODEL` to a model available to your API account.
+### 3. Deploy to Vercel (2 minutes, zero config)
 
 > **Status: live** → **https://smartgharpk.vercel.app** (project imported from this repo,
 > Framework preset: *Other*, no build step, no output directory). Every push to `main`
