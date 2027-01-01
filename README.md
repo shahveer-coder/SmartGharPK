@@ -270,18 +270,14 @@ If your deployment gets a **different** URL (or you attach a custom domain), upd
 
 ---
 
-## ♻️ Cache busting (important)
+## ♻️ Asset caching and performance
 
-Static assets are versioned so a deploy is visible immediately:
+- Shared storefront styles are combined into one `/css/bundle.css` request instead of four separate stylesheets. Source styles stay in `css/style.css`, `css/animations.css`, `vendor/aos.css`, and `vendor/fa/css/all.min.css`.
+- After editing any source stylesheet, run `python3 tools/build_css_bundle.py`. It rebuilds the bundle and updates its content-hash URL in every HTML page, allowing Vercel to cache CSS immutably for one year without serving stale styles.
+- `vercel.json` caches JavaScript for one day, images for 30 days, and vendor/CSS assets for one year. The cache headers include `stale-while-revalidate` where assets are not content-fingerprinted.
+- Vercel automatically negotiates gzip/Brotli compression for supported text responses at its edge; do not set `Content-Encoding` manually, as that can corrupt responses.
 
-- Every page loads its own CSS/JS as `/css/style.css?v=20261030k`, etc.
-- `vercel.json` sends `public, max-age=0, must-revalidate` for `/css/*` and `/js/*`
-  (instant updates, still ETag-cheap) while `/vendor/*` stays `immutable` for a year.
-- `/images/*` is cached for 7 days — uploaded photos never change path, so that is safe.
 
-**When you edit `css/*` or `js/*`, bump the version** in `admin-dashboard.html`,
-`index.html` and the other pages (find & replace `?v=20261030k` → the new tag).
-Skipping this means browsers may keep the old file for a while.
 
 > `admin-dashboard.html` also carries a tiny inline shim that aliases
 > `storage.publicUrl()` to `getPublicUrl()` (supabase-js v2 renamed it), so a
